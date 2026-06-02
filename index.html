@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OPN DeFi Hub</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔗</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/6.7.0/ethers.umd.min.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <div class="logo">OPN DeFi</div>
+    <div class="nav-links">
+      <button class="nav-btn active" data-tab="swap">Swap</button>
+      <button class="nav-btn" data-tab="faucet">Faucet</button>
+      <button class="nav-btn" data-tab="yield">Yield</button>
+      <button class="nav-btn" data-tab="explorer">Explorer</button>
+    </div>
+    <button id="connectWallet" class="wallet-btn">Connect Wallet</button>
+  </nav>
+
+  <main class="container">
+    <!-- Swap Tab -->
+    <section id="swap" class="tab-content active">
+      <div class="card swap-card">
+        <h2>Swap Tokens</h2>
+        <div class="swap-input-group">
+          <label>From</label>
+          <div class="input-row">
+            <input type="number" id="swapAmount" placeholder="0.0" step="any" min="0">
+            <select id="swapFromToken">
+              <option value="OPN">OPN</option>
+              <option value="ETH">ETH</option>
+              <option value="USDC">USDC</option>
+            </select>
+          </div>
+        </div>
+        <button id="swapDirection" class="swap-direction-btn">↓</button>
+        <div class="swap-input-group">
+          <label>To</label>
+          <div class="input-row">
+            <input type="number" id="swapReceive" placeholder="0.0" readonly>
+            <select id="swapToToken">
+              <option value="ETH">ETH</option>
+              <option value="OPN">OPN</option>
+              <option value="USDC">USDC</option>
+            </select>
+          </div>
+        </div>
+        <div class="swap-info">
+          <div class="info-row"><span>Rate</span><span id="swapRate">1 OPN = 0.001 ETH</span></div>
+          <div class="info-row"><span>Slippage</span><span>0.5%</span></div>
+        </div>
+        <button id="swapBtn" class="action-btn">Swap</button>
+      </div>
+    </section>
+
+    <!-- Faucet Tab -->
+    <section id="faucet" class="tab-content">
+      <div class="card faucet-card">
+        <h2>OPN Testnet Faucet</h2>
+        <p class="faucet-desc">Get free OPN tokens for testing on the OPN Chain Testnet.</p>
+        <div class="faucet-address">
+          <label>Your Wallet Address</label>
+          <input type="text" id="faucetAddress" placeholder="0x..." readonly>
+        </div>
+        <div class="faucet-amount">
+          <label>Amount</label>
+          <div class="amount-options">
+            <button class="amount-btn" data-amount="1">1 OPN</button>
+            <button class="amount-btn active" data-amount="5">5 OPN</button>
+            <button class="amount-btn" data-amount="10">10 OPN</button>
+          </div>
+        </div>
+        <button id="faucetBtn" class="action-btn">Request Tokens</button>
+        <div id="faucetStatus" class="status-msg"></div>
+        <div class="faucet-link">
+          <a href="https://faucet.iopn.tech" target="_blank">Visit Official Faucet →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Yield Tab -->
+    <section id="yield" class="tab-content">
+      <div class="yield-grid">
+        <div class="card yield-card">
+          <div class="yield-header">
+            <h3>OPN Staking</h3>
+            <span class="apy-badge">12.5% APY</span>
+          </div>
+          <p>Stake your OPN tokens and earn rewards.</p>
+          <div class="yield-stats">
+            <div><span>Total Staked</span><span id="totalStaked">1,234,567 OPN</span></div>
+            <div><span>Your Stake</span><span id="yourStake">0 OPN</span></div>
+            <div><span>Rewards Earned</span><span id="rewardsEarned">0 OPN</span></div>
+          </div>
+          <div class="yield-input">
+            <input type="number" id="stakeAmount" placeholder="Amount to stake" step="any" min="0">
+          </div>
+          <div class="yield-actions">
+            <button id="stakeBtn" class="action-btn">Stake</button>
+            <button id="unstakeBtn" class="action-btn secondary">Unstake</button>
+          </div>
+        </div>
+
+        <div class="card yield-card">
+          <div class="yield-header">
+            <h3>Liquidity Pool</h3>
+            <span class="apy-badge">25.8% APY</span>
+          </div>
+          <p>Provide liquidity and earn trading fees.</p>
+          <div class="yield-stats">
+            <div><span>Pool TVL</span><span>$456,789</span></div>
+            <div><span>Your Share</span><span>0%</span></div>
+            <div><span>Daily Rewards</span><span>~32 OPN</span></div>
+          </div>
+          <div class="yield-input">
+            <input type="number" id="lpAmount" placeholder="OPN amount" step="any" min="0">
+          </div>
+          <button id="addLiquidityBtn" class="action-btn">Add Liquidity</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Explorer Tab -->
+    <section id="explorer" class="tab-content">
+      <div class="card explorer-card">
+        <h2>OPN Chain Explorer</h2>
+        <div class="explorer-search">
+          <input type="text" id="explorerSearch" placeholder="Search by address, tx hash, or block number...">
+          <button id="explorerSearchBtn" class="action-btn">Search</button>
+        </div>
+        <div id="explorerResults" class="explorer-results">
+          <div class="explorer-stats">
+            <div class="stat-card">
+              <span class="stat-label">Latest Block</span>
+              <span class="stat-value" id="latestBlock">--</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Gas Price</span>
+              <span class="stat-value" id="gasPrice">--</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Network</span>
+              <span class="stat-value">OPN Testnet</span>
+            </div>
+            <div class="stat-card">
+              <span class="stat-label">Chain ID</span>
+              <span class="stat-value">984</span>
+            </div>
+          </div>
+          <div class="recent-blocks">
+            <h3>Recent Blocks</h3>
+            <div id="recentBlocks" class="blocks-list"></div>
+          </div>
+          <div class="recent-txs">
+            <h3>Recent Transactions</h3>
+            <div id="recentTxs" class="txs-list"></div>
+          </div>
+        </div>
+        <div class="explorer-link">
+          <a href="https://testnet.iopn.tech" target="_blank">Open Full Explorer →</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
